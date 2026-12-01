@@ -22,7 +22,9 @@ Standard **Battery Service (0x180F)** for battery level. Use a compact binary fr
 
 ## Option B: emulate an existing scale protocol
 Reuse existing apps (Beanconqueror, Decent apps, etc.) by speaking a known protocol.
-- **Decent Scale** protocol is publicly documented and a clone exists: [almost-decent-scale](https://github.com/tadelv/almost-decent-scale) (ESP32 + HX711). Cheapest path to existing app support. Details (UUIDs, packet checksums) **(verify against that repo)**.
+- **Decent Scale** protocol is published by Decent ([Decent Scale API](https://decentespresso.com/decentscale_api), [programmer's guide](https://decentespresso.com/docs/programmers_guide_to_the_half_decent_scale)), and a clone exists: [almost-decent-scale](https://github.com/tadelv/almost-decent-scale) (ESP32 + HX711).
+- **Verified:** Beanconqueror (iOS/Android) supports the Decent Scale and lists DIY Decent-API scales, including almost-decent-scale, as compatible ([Beanconqueror devices](https://beanconqueror.gitbook.io/beanconqueror/devices/compatible-devices)). This is the cheapest route to a working phone app, which is why it moved into M4 in [[Milestones and TODO]].
+- Still to check: whether apps find the scale by device-name prefix, and the exact UUIDs and checksums **(verify against the API doc)**.
 - Acaia and Bookoo protocols: searched but nothing authoritative found; reverse-engineered notes exist in various apps' sources **(research later)**.
 
 ## Recommendation

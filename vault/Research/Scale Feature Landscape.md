@@ -17,7 +17,7 @@ tags: [research]
 | Dual display (weight + time/flow) | Acaia | Yes — natural on 128×64 |
 | Guided recipes / Brewguide | Acaia app | **Yes** — via phone app and on-device presets |
 | Countdown timer | Acaia | Easy win |
-| Sound options (beep, voice) | Acaia | Buzzer optional; helpful for pour cues |
+| Sound options (beep, voice) | Acaia | No (decision D8); visual cues instead |
 | Auto-off / low-power | all | **Must** (battery) |
 | Water-resistant surface | Timemore, Acaia | Mechanical, not firmware |
 | Battery gauge | all | **Yes** |

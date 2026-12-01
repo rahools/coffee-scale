@@ -28,7 +28,11 @@ tags: [research, firmware]
 ## Anti-error features
 - Overload warning (> rated capacity).
 - Drift/temperature: warm-up period after wake; re-zero prompt.
-- Battery sag causes HX711 offset shift if the supply isn't regulated — power HX711 from the regulated 3.3 V rail.
+- Supply: the HX711 measures ratiometrically (bridge excitation and ADC reference share the same supply), so slow supply changes largely cancel. Fast noise still matters: run it from the XIAO's 3.3 V rail, decouple it, and check noise with the radio on (spike S2/S4).
+- HX711 timing: if SCK stays high > 60 µs mid-read, the chip powers down and the reading is lost. On the single-core C6 a BLE interrupt can stretch a pulse, so the 25-bit read must run in a critical section or be clocked by a peripheral (spike S4).
+
+## Noise budget
+Estimate: ~0.14 g rms per raw sample at 80 SPS with the 5 kg cell; averaging 16 samples → ~0.035 g rms. Full working in [[Milestones and TODO]] ("Noise budget").
 
 ## Brew logging
 Record (t, weight, flow) at ~10 Hz into RAM (a 5-minute brew ≈ 3000 points ≈ 12–20 KB) and stream or summarize at end: total yield, ratio, time, peak/avg flow.

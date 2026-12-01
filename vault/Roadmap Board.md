@@ -1,0 +1,195 @@
+---
+
+kanban-plugin: board
+
+---
+
+## Decisions — needs you
+
+
+
+## In progress
+
+
+
+## Spikes — de-risk first
+
+- [ ] S1 ESP-IDF + PlatformIO builds and flashes seeed_xiao_esp32c6 (fallback: pioarduino or plain IDF) · gates M0 #spike #fw
+- [ ] S2 Noise: raw 80 SPS on the PETG rig, empty and 500 g, BLE on/off → rms in grams · gates M2 targets #spike #hw
+- [ ] S3 Standby current: deep sleep + HX711 off + OLED off + divider + TP4056 → µA · gates M3 power #spike #hw
+- [ ] S4 HX711 reads stay clean under BLE load (single-core C6) · gates M2 driver #spike #fw
+- [ ] S5 NimBLE with 2–3 simultaneous connections: RAM headroom · gates M4 #spike #ble
+- [ ] S6 Expo Android dev build + BLE scan on your phone · gates M5 #spike #app
+- [ ] S7 Beanconqueror connects to a minimal Decent-emulating firmware · gates M4 #spike #ble
+- [ ] S8 PETG rig creep: 500 g for 1 h, drift logged · gates M6 mount #spike #mech
+
+
+## Shopping
+
+- [ ] Calibration weights: 100 g + 200 g + 500 g (class M1 or F2) #buy
+- [ ] Multimeter with a µA range (or a USB power profiler), if not owned #buy
+- [ ] Digital calipers, if not owned #buy
+- [ ] M4 screws (10/16/20 mm), nuts, washers; M2/M2.5 for boards; M4 heat-set inserts #buy
+- [ ] Protoboard, JST-PH 2-pin pairs (battery lead), silicone wire, heat-shrink #buy
+- [ ] Rubber feet; silicone or cork top mat #buy
+- [ ] 2 kg bar load cell — later, only if S2 misses the Must noise target (D10) #buy
+
+
+## M0 Foundation
+
+- [ ] Repo layout: firmware/ app/ tools/ data/traces/ docs/ cad/ #M0
+- [ ] PlatformIO + ESP-IDF project for seeed_xiao_esp32c6 (after S1) #M0 #fw
+- [ ] Partition table with two OTA slots + NVS from day one #M0 #fw
+- [ ] Component skeleton: scale_core (pure C) · drivers · ui · ble · main #M0 #fw
+- [ ] Host tests: pio test -e native + Unity, one passing test #M0 #test
+- [ ] GitHub Actions: firmware build + host tests on every push #M0 #test
+- [ ] Conventions note: units (int32 centigrams, ms), logging, errors, naming #M0 #docs
+- [ ] EXIT: CI green, and the XIAO runs blink/log from our build #M0 #exit
+
+
+## M1 Bench bring-up
+
+- [ ] Inspect parts: TP4056 has DW01 + 8205? HX711 RATE wiring? Cell label (mV/V)? #M1 #hw
+- [ ] Measure the load cell with calipers → [[Enclosure and Mounting]] #M1 #mech
+- [ ] Pin map + wiring diagram in docs/ (per D6) #M1 #hw #docs
+- [ ] Solder short twisted cell → HX711 leads; breadboard the rest #M1 #hw
+- [ ] Mod HX711 to 80 SPS (RATE → VCC) and confirm the rate in logs #M1 #hw
+- [ ] Print PETG test rig: base, spacer, platform, 2 × M4 each end #M1 #mech
+- [ ] Smoke tests: OLED text, buttons, raw HX711 counts on the OLED #M1 #fw
+- [ ] Raw stream over USB serial (CSV) + tools/capture.py to save and plot #M1 #tools
+- [ ] Trace library: empty 10 min, 100/500 g, slow + fast pour, bump, kettle, cup removed → data/traces/ #M1 #test
+- [ ] EXIT: live counts at ~80 Hz on the rig, traces recorded, S2 + S3 answered #M1 #exit
+
+
+## M2 Signal chain
+
+- [ ] HX711 driver: data-ready, interrupt-safe 25-bit read, power up/down API #M2 #fw
+- [ ] Two-point calibration in NVS + linearity check at 100/200/500/1000 g #M2 #fw
+- [ ] Filter: median → adaptive smoothing → display hysteresis, tuned on traces #M2 #fw
+- [ ] Stability detector + zero tracking #M2 #fw
+- [ ] Tare + auto-tare primitive #M2 #fw
+- [ ] Flow-rate estimator (sliding regression) #M2 #fw
+- [ ] Auto-start/stop detector; must ignore the bump and kettle traces #M2 #fw
+- [ ] Trace-replay host tests with expected outcomes #M2 #test
+- [ ] tools/metrics.py: rms noise, drift, repeatability, settle time #M2 #tools
+- [ ] Write the "Signal Chain Results" note #M2 #docs
+- [ ] EXIT: targets met, or a go/no-go decision recorded (see [[Milestones and TODO]]) #M2 #exit
+
+
+## M3 Core scale
+
+- [ ] Button driver: debounce, short/long press events #M3 #fw
+- [ ] UI framework: screen stack, status bar, big-digit font, partial redraws #M3 #fw
+- [ ] Weigh screen #M3 #fw
+- [ ] Pour-over: weight/time/flow + bar; start/stop/resume/reset; auto-start toggle #M3 #fw
+- [ ] Espresso: weigh dose → cup → auto-tare → auto-start/stop → live ratio #M3 #fw
+- [ ] Settings menu with 2 buttons: calibrate, auto-off, auto-start, units, brightness #M3 #fw
+- [ ] Brew session + RAM log + summary screen (per D1) #M3 #fw
+- [ ] Sleep: OLED dim/off, deep sleep on idle, wake on Button A, SCK held high, re-zero on wake #M3 #fw
+- [ ] Battery gauge: divider on A0, averaged reads, LUT, low-battery shutdown #M3 #fw
+- [ ] EXIT: V60 + espresso with buttons only, 24 h soak, standby µA logged #M3 #exit
+
+
+## M4 BLE v1
+
+- [ ] docs/protocol.md v1: services, byte layouts, commands, versioning #M4 #ble #docs
+- [ ] NimBLE peripheral: advertising, name, MTU, connection params, 2+ links #M4 #ble
+- [ ] Live notify at 10–20 Hz with idle throttling #M4 #ble
+- [ ] Commands: tare, timer start/stop/reset, mode select #M4 #ble
+- [ ] Battery service 0x180F + brew summary #M4 #ble
+- [ ] Decent-compatible service per the Decent API; test in Beanconqueror #M4 #ble
+- [ ] Bonding: commands only from bonded clients #M4 #ble
+- [ ] tools/ble_client.py (bleak): automated protocol tests #M4 #tools #test
+- [ ] Measure current draw and HX711 noise while streaming #M4 #hw
+- [ ] EXIT: Beanconqueror logs a brew, 2 clients at ≥ 10 Hz, reconnect works #M4 #exit
+
+
+## M5 Expo app (Android)
+
+- [ ] App skeleton + BLE layer in an Android dev build (after S6) #M5 #app
+- [ ] Scan / connect / reconnect / bonding #M5 #app
+- [ ] Live view + weight/flow graph #M5 #app
+- [ ] Controls: tare, timer, mode select #M5 #app
+- [ ] Brew history: curves, bean/grind notes, CSV export #M5 #app
+- [ ] Settings + calibration wizard #M5 #app
+- [ ] EXIT: a full brew controlled and logged from the Android app #M5 #exit
+
+
+## M6 Daily-driver build (v0.5)
+
+- [ ] Protoboard carrier: XIAO, HX711, JST connectors #M6 #hw
+- [ ] Battery: holder + TP4056 + JST on the cell lead; polarity marks; check charge heat #M6 #hw
+- [ ] Bench check: flashing over XIAO USB with the cell connected (XIAO charger through the DW01) #M6 #hw #test
+- [ ] Measure every part; choose a CAD tool; parametric model in cad/ #M6 #mech
+- [ ] Mount + platform in PETG, overload stops, cable strain relief #M6 #mech
+- [ ] Enclosure: OLED window, 2 buttons, TP4056 USB-C, XIAO USB access, vents #M6 #mech
+- [ ] Enclosure: battery JST reachable without tools (no switch, per D5) #M6 #mech
+- [ ] Print-settings note (Ender 3, PLA/PETG, tolerances) #M6 #docs
+- [ ] Hot-brew test: 93 °C water for 4 min, zero drift + deformation #M6 #test
+- [ ] Re-calibrate in the enclosure; rerun M2 metrics #M6 #test
+- [ ] One week of daily use with the app; add issues to this board #M6
+- [ ] EXIT: tag v0.5 (MVP) #M6 #exit
+
+
+## M7 Guided brewing
+
+- [ ] Recipe/brew-session model in the protocol spec #M7 #docs
+- [ ] Recipe engine (pour / wait / cue steps), host-tested #M7 #fw #test
+- [ ] Built-in presets: V60 4:6, V60 single pour, AeroPress, AeroPress inverted, Espresso 1:2 #M7 #fw
+- [ ] Recipe screens: select, step view, flow cue #M7 #fw
+- [ ] Recipe transfer over BLE (chunked) + flash storage #M7 #ble
+- [ ] App: recipe library, editor, push to scale #M7 #app
+- [ ] Dose mode (target fill) #M7 #fw
+- [ ] EXIT: guided 4:6 on the OLED alone; a recipe made in the app runs on the scale #M7 #exit
+
+
+## M8 Pet client
+
+- [ ] NimBLE central component: subscribe, reconnect #M8 #ble
+- [ ] Event list: brew_started, flow_high/low, step_reached, target_reached, brew_done, battery_low #M8 #docs
+- [ ] Demo on a bare XIAO C6 (serial log / LED) #M8 #fw
+- [ ] EXIT: pet + phone connected through a full brew, no drops #M8 #exit
+
+
+## M9 Release & later
+
+- [ ] OTA updates (Wi-Fi or BLE) #M9 #fw
+- [ ] Battery-life measurement; tune sleep timeouts #M9 #test
+- [ ] Docs: build guide, BOM, wiring, flashing, app install #M9 #docs
+- [ ] Add licence files for cad/ (CERN-OHL-P-2.0) and docs (CC BY 4.0) when those folders have content (D9) #M9 #docs
+- [ ] Public release: repo cleanup, README, make public #M9
+- [ ] Later: flow practice mode #idea
+- [ ] Later: countdown timer, ratio calculator, oz units #idea
+- [ ] Later: Web Bluetooth client; iOS build of the app #idea
+- [ ] EXIT: tag v1.0 #M9 #exit
+
+
+## Done
+
+**Complete**
+- [x] Research vault: features, modes, recipes, algorithms, BLE, prior art
+- [x] Stack chosen: ESP-IDF + PlatformIO, NimBLE, Expo, 2 buttons
+- [x] Power path: protected TP4056 → XIAO BAT pads; cell fitted at assembly
+- [x] Parts received (order #415917); load cell datasheet captured
+- [x] Repo created and pushed to GitHub
+- [x] Roadmap v1 reviewed and replaced by v2 + this board
+- [x] D2 MVP (v0.5) includes our Expo app, plus enclosure and battery
+- [x] D3 Decent-compatible BLE service goes in M4 (Beanconqueror)
+- [x] D4 App targets Android only
+- [x] D5 No battery switch: JST on the cell lead; never plug both USB ports at once
+- [x] D1 The scale owns the brew session; phone and pet are views/remotes
+- [x] D6 Pin map: D0 battery, D1 Button A (wake), D2 HX711 SCK, D3 HX711 DOUT, D4/D5 I²C, D8 Button B
+- [x] D7 Accuracy: 0.1 g display, Must/Target/Stretch table in [[Milestones and TODO]]
+- [x] D8 No buzzer
+- [x] D9 Open source: code MIT; CAD CERN-OHL-P-2.0; docs CC BY 4.0
+- [x] D10 2 kg hedge cell: not now, only if S2 fails
+- [x] D11 Kanban plugin committed to git
+
+
+
+
+%% kanban:settings
+```
+{"kanban-plugin":"board","list-collapse":[false,false,false,false,false,false,false,false,false,true,true,true,true,true,false]}
+```
+%%

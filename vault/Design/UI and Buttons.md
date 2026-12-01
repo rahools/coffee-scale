@@ -20,7 +20,7 @@ With only two buttons: A short = tare/start, A long = reset; B short = cycle mod
 - **Recipe**: `Step 3/5  → 180 g @1:30`, progress bar toward target, flow cue arrow ▲▼ for too fast/slow.
 - **Dose**: target, current, ±delta, check mark on hit.
 - Status bar icons: BT (none/advertising/connected), battery (% and charging), auto-start on/off.
-- Feedback: piezo beeps at step changes / target reached; optional.
+- Feedback: no buzzer (decision D8). Step changes and targets are shown on the OLED (inverted flash, progress bar) and in the app.
 
 ## OLED care
 Burn-in on OLED is real for static status rows: dim after idle, shift or blank the status bar, sleep display before the MCU.
