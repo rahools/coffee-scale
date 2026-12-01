@@ -1,0 +1,6 @@
+{
+  "name": "scale_core",
+  "version": "0.1.0",
+  "description": "Pure-C scale logic: units, filters, stability. No ESP-IDF dependencies.",
+  "build": { "srcDir": "src", "includeDir": "include" }
+}

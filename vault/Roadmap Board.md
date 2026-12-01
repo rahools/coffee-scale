@@ -10,11 +10,11 @@ kanban-plugin: board
 
 ## In progress
 
+- [ ] S1 build half PASSED (espressif32@6.12.0 + espidf builds for seeed_xiao_esp32c6). Flash half waits for the board on USB · gates M0 #spike #fw
 
 
 ## Spikes — de-risk first
 
-- [ ] S1 ESP-IDF + PlatformIO builds and flashes seeed_xiao_esp32c6 (fallback: pioarduino or plain IDF) · gates M0 #spike #fw
 - [ ] S2 Noise: raw 80 SPS on the PETG rig, empty and 500 g, BLE on/off → rms in grams · gates M2 targets #spike #hw
 - [ ] S3 Standby current: deep sleep + HX711 off + OLED off + divider + TP4056 → µA · gates M3 power #spike #hw
 - [ ] S4 HX711 reads stay clean under BLE load (single-core C6) · gates M2 driver #spike #fw
@@ -37,13 +37,8 @@ kanban-plugin: board
 
 ## M0 Foundation
 
-- [ ] Repo layout: firmware/ app/ tools/ data/traces/ docs/ cad/ #M0
-- [ ] PlatformIO + ESP-IDF project for seeed_xiao_esp32c6 (after S1) #M0 #fw
-- [ ] Partition table with two OTA slots + NVS from day one #M0 #fw
-- [ ] Component skeleton: scale_core (pure C) · drivers · ui · ble · main #M0 #fw
-- [ ] Host tests: pio test -e native + Unity, one passing test #M0 #test
-- [ ] GitHub Actions: firmware build + host tests on every push #M0 #test
-- [ ] Conventions note: units (int32 centigrams, ms), logging, errors, naming #M0 #docs
+- [ ] Component skeleton: drivers · ui · ble (scale_core and main exist; add each with its first code) #M0 #fw
+- [ ] GitHub Actions: workflow written, needs a push to confirm green #M0 #test
 - [ ] EXIT: CI green, and the XIAO runs blink/log from our build #M0 #exit
 
 
@@ -167,6 +162,11 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] Repo layout: firmware/ app/ tools/ data/traces/ docs/ cad/
+- [x] PlatformIO + ESP-IDF project, pinned espressif32@6.12.0 (builds clean, 10% flash)
+- [x] OTA partition table: nvs, otadata, ota_0, ota_1 (1.5 MB each), storage
+- [x] Host tests: pio test -e native, 7 Unity tests for scale_units pass
+- [x] Conventions note: docs/conventions.md
 - [x] Research vault: features, modes, recipes, algorithms, BLE, prior art
 - [x] Stack chosen: ESP-IDF + PlatformIO, NimBLE, Expo, 2 buttons
 - [x] Power path: protected TP4056 → XIAO BAT pads; cell fitted at assembly

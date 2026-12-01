@@ -1,0 +1,23 @@
+# Conventions
+
+## Units
+- Weight: `int32_t` **centigrams** (1 cg = 0.01 g). Display rounds to 0.1 g.
+- Time: milliseconds, `uint32_t` for timestamps (esp_timer-derived), `int32_t` for durations.
+- Flow: centigrams per second as `int32_t`.
+- No floating point in `scale_core` (the ESP32-C6 has no FPU). Use `int64_t` intermediates and round half away from zero.
+
+## Layout
+- `firmware/components/scale_core`: pure C, no ESP-IDF includes, host-tested (`pio test -e native`).
+- Other components (`drivers`, `ui`, `ble`) are added when they get their first code.
+- `firmware/src`: `main` only wires components together.
+- `data/traces/`: recorded load-cell traces replayed by host tests.
+
+## Code
+- C11, `-Wall -Wextra -Werror` on host builds. Names: `scale_<module>_<verb>`, types end in `_t`.
+- Errors: functions that can fail return `bool` (pure core) or `esp_err_t` (drivers). No `assert` for runtime conditions.
+- Logging: `ESP_LOGx` with a per-file `TAG`; never log from the HX711 read path.
+
+## Toolchain
+- PlatformIO needs Python 3.10-3.14. If your default `python3` is newer, install PlatformIO on 3.13:
+  `uv tool install --python 3.13 platformio --with intelhex`
+- Platform is pinned to `espressif32@6.12.0` (ESP-IDF). Do not float it.

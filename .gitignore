@@ -6,3 +6,4 @@ vault/.obsidian/cache
 node_modules/
 build/
 sdkconfig.old
+sdkconfig.xiao_c6

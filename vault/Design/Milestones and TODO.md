@@ -127,7 +127,7 @@ Display resolution is **0.1 g** everywhere. **Must** is the minimum to ship v0.5
 ## Spikes (time-boxed, do first)
 | ID | Question | Gates |
 |---|---|---|
-| S1 | Does ESP-IDF via PlatformIO build and flash `seeed_xiao_esp32c6`? The board ID is in PlatformIO docs ([docs](https://docs.platformio.org/en/stable/boards/espressif32/seeed_xiao_esp32c6.html)); some users hit "unknown board", and the pioarduino fork is the fallback ([forum](https://community.platformio.org/t/how-to-flash-xiao-seeed-esp32-c6/44742)). | M0 |
+| S1 | Does ESP-IDF via PlatformIO build and flash `seeed_xiao_esp32c6`? The board ID is in PlatformIO docs ([docs](https://docs.platformio.org/en/stable/boards/espressif32/seeed_xiao_esp32c6.html)); some users hit "unknown board", and the pioarduino fork is the fallback ([forum](https://community.platformio.org/t/how-to-flash-xiao-seeed-esp32-c6/44742)). | M0 | **Result (2026-12-01): build PASS** with `espressif32@6.12.0` (official platform, no fork needed). Gotcha: PlatformIO needs Python <=3.14, see `docs/conventions.md`. Flash not yet tested (no board connected).
 | S2 | Real noise of the 5 kg cell + HX711 at 80 SPS on the rig, with BLE on and off. | M2 targets |
 | S3 | Standby current: XIAO deep sleep (~15 µA per Seeed) + HX711 powered down + OLED off + divider + TP4056/DW01. | M3 power design |
 | S4 | Does the HX711 read stay clean while BLE is busy (single-core C6)? | M2 driver |
