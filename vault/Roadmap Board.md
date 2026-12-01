@@ -10,7 +10,7 @@ kanban-plugin: board
 
 ## In progress
 
-- [ ] S1 build half PASSED (espressif32@6.12.0 + espidf builds for seeed_xiao_esp32c6). Flash half waits for the board on USB · gates M0 #spike #fw
+- [ ] S1 flash half: deferred by owner. They will say when to flash; then we fix whatever breaks #spike #fw
 
 
 ## Spikes — de-risk first
@@ -38,8 +38,7 @@ kanban-plugin: board
 ## M0 Foundation
 
 - [ ] Component skeleton: drivers · ui · ble (scale_core and main exist; add each with its first code) #M0 #fw
-- [ ] GitHub Actions: workflow written, needs a push to confirm green #M0 #test
-- [ ] EXIT: CI green, and the XIAO runs blink/log from our build #M0 #exit
+- [ ] EXIT: XIAO runs blink/log from our build. CI is green; flash test deferred by owner until they call it, then a bug-fix pass #M0 #exit
 
 
 ## M1 Bench bring-up
@@ -60,14 +59,9 @@ kanban-plugin: board
 
 - [ ] HX711 driver: data-ready, interrupt-safe 25-bit read, power up/down API #M2 #fw
 - [ ] Two-point calibration in NVS + linearity check at 100/200/500/1000 g #M2 #fw
-- [ ] Filter: median → adaptive smoothing → display hysteresis, tuned on traces #M2 #fw
-- [ ] Stability detector + zero tracking #M2 #fw
-- [ ] Tare + auto-tare primitive #M2 #fw
-- [ ] Flow-rate estimator (sliding regression) #M2 #fw
-- [ ] Auto-start/stop detector; must ignore the bump and kettle traces #M2 #fw
-- [ ] Trace-replay host tests with expected outcomes #M2 #test
+- [ ] Trace-replay host tests: add a CSV replay helper and re-tune on REAL traces (synthetic scenarios already pass) #M2 #test
 - [ ] tools/metrics.py: rms noise, drift, repeatability, settle time #M2 #tools
-- [ ] Write the "Signal Chain Results" note #M2 #docs
+- [ ] Update [[Signal Chain Results]] with real-trace numbers (first version written, synthetic only) #M2 #docs
 - [ ] EXIT: targets met, or a go/no-go decision recorded (see [[Milestones and TODO]]) #M2 #exit
 
 
@@ -162,6 +156,8 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] M2 core in pure C, host-tested on synthetic signals: median, adaptive smoothing, rest average, display hysteresis + zero snap, stability, tare + zero tracking, flow regression, auto-start/stop (ignores bump + kettle), chain wrapper. Noise 0.037 g rms. See [[Signal Chain Results]]
+- [x] GitHub Actions: firmware build + host tests green on push (run 46678929248)
 - [x] Repo layout: firmware/ app/ tools/ data/traces/ docs/ cad/
 - [x] PlatformIO + ESP-IDF project, pinned espressif32@6.12.0 (builds clean, 10% flash)
 - [x] OTA partition table: nvs, otadata, ota_0, ota_1 (1.5 MB each), storage
