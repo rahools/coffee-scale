@@ -1,0 +1,8 @@
+.DS_Store
+vault/.obsidian/workspace*.json
+vault/.obsidian/cache
+.omc/
+.pio/
+node_modules/
+build/
+sdkconfig.old
