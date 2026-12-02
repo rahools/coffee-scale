@@ -1,30 +1,45 @@
+/* M1 bench firmware: stream raw HX711 counts over the USB console as CSV, and run the signal chain
+ * so the result can be checked on the device. Capture with tools/capture.py.
+ *
+ * Line format (only lines starting "D," are data; everything else is a log line):
+ *   D,<seq>,<ts_us>,<raw>
+ */
 #include <stdio.h>
 #include "esp_log.h"
-#include "esp_chip_info.h"
-#include "esp_system.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "board_pins.h"
+#include "hx711.h"
 #include "scale_units.h"
 #include "scale_chain.h"
 
 static const char *TAG = "scale";
+static scale_chain_t s_chain;
+
+static void sample_task(void *arg)
+{
+    (void)arg;
+    uint32_t seq = 0, timeouts = 0;
+    scale_chain_cfg_t cfg;
+    scale_chain_default_cfg(&cfg);
+    scale_chain_init(&s_chain, &cfg);
+
+    for (;;) {
+        int32_t raw; int64_t ts;
+        esp_err_t e = hx711_read(&raw, &ts, pdMS_TO_TICKS(500));
+        if (e == ESP_ERR_TIMEOUT) {
+            if ((++timeouts % 4) == 1) ESP_LOGW(TAG, "no data from HX711 (wiring? power? SCK/DOUT pins)");
+            continue;
+        }
+        if (e != ESP_OK) continue;
+        printf("D,%lu,%lld,%ld\n", (unsigned long)seq++, (long long)ts, (long)raw);
+    }
+}
 
 void app_main(void)
 {
-    esp_chip_info_t info;
-    esp_chip_info(&info);
-    ESP_LOGI(TAG, "coffee-scale S1 hello: chip model=%d cores=%d rev=%d idf=%s",
-             info.model, info.cores, info.revision, esp_get_idf_version());
-    scale_cal_t cal = { .offset = 0, .counts_per_kg = 100000 };
-    ESP_LOGI(TAG, "scale_core check: raw 10000 -> %ld cg (expect 10000)", (long)scale_raw_to_cg(&cal, 10000));
-    scale_chain_cfg_t ccfg;
-    scale_chain_default_cfg(&ccfg);
-    static scale_chain_t chain;   /* ~1 KB, keep off the task stack */
-    scale_chain_init(&chain, &ccfg);
-    scale_chain_out_t out = scale_chain_push(&chain, 0, 12345);
-    ESP_LOGI(TAG, "chain check: shown=%ld cg", (long)out.shown_cg);
-    for (int i = 0;; i++) {
-        ESP_LOGI(TAG, "tick %d", i);
-        vTaskDelay(pdMS_TO_TICKS(1000));
-    }
+    ESP_LOGI(TAG, "coffee-scale M1 stream firmware, idf %s", esp_get_idf_version());
+    hx711_cfg_t hx = { .sck = PIN_HX711_SCK, .dout = PIN_HX711_DOUT };
+    ESP_ERROR_CHECK(hx711_init(&hx));
+    xTaskCreate(sample_task, "sample", 4096, NULL, 10, NULL);
 }

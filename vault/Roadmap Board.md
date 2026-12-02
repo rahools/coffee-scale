@@ -50,17 +50,14 @@ kanban-plugin: board
 - [ ] Mod HX711 to 80 SPS (RATE → VCC) and confirm the rate in logs #M1 #hw
 - [ ] Print PETG test rig: base, spacer, platform, 2 × M4 each end #M1 #mech
 - [ ] Smoke tests: OLED text, buttons, raw HX711 counts on the OLED #M1 #fw
-- [ ] Raw stream over USB serial (CSV) + tools/capture.py to save and plot #M1 #tools
 - [ ] Trace library: empty 10 min, 100/500 g, slow + fast pour, bump, kettle, cup removed → data/traces/ #M1 #test
 - [ ] EXIT: live counts at ~80 Hz on the rig, traces recorded, S2 + S3 answered #M1 #exit
 
 
 ## M2 Signal chain
 
-- [ ] HX711 driver: data-ready, interrupt-safe 25-bit read, power up/down API #M2 #fw
-- [ ] Two-point calibration in NVS + linearity check at 100/200/500/1000 g #M2 #fw
+- [ ] Two-point calibration in NVS (scale_cal_from_known_mass exists) + linearity check at 100/200/500/1000 g #M2 #fw
 - [ ] Trace-replay host tests: add a CSV replay helper and re-tune on REAL traces (synthetic scenarios already pass) #M2 #test
-- [ ] tools/metrics.py: rms noise, drift, repeatability, settle time #M2 #tools
 - [ ] Update [[Signal Chain Results]] with real-trace numbers (first version written, synthetic only) #M2 #docs
 - [ ] EXIT: targets met, or a go/no-go decision recorded (see [[Milestones and TODO]]) #M2 #exit
 
@@ -156,6 +153,8 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] Written ahead of hardware, UNTESTED on the board: HX711 driver (ISR timestamp, 25-pulse read, power up/down), M1 stream firmware (`D,seq,ts_us,raw` over USB), board_pins.h. Builds for the C6. Goes in the bug-fix pass after the flash test
+- [x] tools: capture.py, replay (C, same chain as firmware), metrics.py (D7 grading), synth.py, end-to-end tests in CI
 - [x] M2 core in pure C, host-tested on synthetic signals: median, adaptive smoothing, rest average, display hysteresis + zero snap, stability, tare + zero tracking, flow regression, auto-start/stop (ignores bump + kettle), chain wrapper. Noise 0.037 g rms. See [[Signal Chain Results]]
 - [x] GitHub Actions: firmware build + host tests green on push (run 46678929248)
 - [x] Repo layout: firmware/ app/ tools/ data/traces/ docs/ cad/

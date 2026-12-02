@@ -17,6 +17,13 @@
 - Errors: functions that can fail return `bool` (pure core) or `esp_err_t` (drivers). No `assert` for runtime conditions.
 - Logging: `ESP_LOGx` with a per-file `TAG`; never log from the HX711 read path.
 
+## Bench tools (`tools/`)
+- `uv run tools/capture.py --port <port> --seconds 600 --out data/traces/<name>.csv`: record the raw stream from the M1 firmware (lines `D,<seq>,<ts_us>,<raw>`).
+- `make -C tools` builds `bin/replay`, which runs a trace through the same `scale_core` chain the firmware uses.
+- `tools/metrics.py <trace> --cpk <counts_per_kg> [--from s --to s] [--auto]`: noise, drift, flicker, events, graded against D7.
+- `tools/synth.py <rest|pour|bump|kettle>`: synthetic traces for tests. `make -C tools test` runs the end-to-end tests.
+- Trace naming: `data/traces/<what>_<duration or weight>.csv` (e.g. `rest_10min.csv`, `cal_500g.csv`). Keep traces under ~2 MB so the repo stays small.
+
 ## Toolchain
 - PlatformIO needs Python 3.10-3.14. If your default `python3` is newer, install PlatformIO on 3.13:
   `uv tool install --python 3.13 platformio --with intelhex`

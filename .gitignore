@@ -7,3 +7,5 @@ node_modules/
 build/
 sdkconfig.old
 sdkconfig.xiao_c6
+tools/bin/
+__pycache__/
