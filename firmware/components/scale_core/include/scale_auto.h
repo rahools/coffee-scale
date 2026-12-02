@@ -37,6 +37,7 @@ typedef struct {
     uint32_t depart_ms;
     bool     departed;
     uint32_t start_ms;
+    uint32_t stop_ms;
     bool     seen_flow;
     uint32_t low_since_ms;
     bool     low;
@@ -45,6 +46,7 @@ typedef struct {
 void scale_auto_default_cfg(scale_auto_cfg_t *cfg);
 void scale_auto_init(scale_auto_t *a, const scale_auto_cfg_t *cfg);
 uint32_t scale_auto_start_ms(const scale_auto_t *a);   /* valid after a START event */
+uint32_t scale_auto_stop_ms(const scale_auto_t *a);    /* valid after a STOP event: when the flow actually ended */
 void scale_auto_arm(scale_auto_t *a);   /* back to ARMED, baseline re-learned */
 scale_auto_event_t scale_auto_push(scale_auto_t *a, uint32_t now_ms, int32_t net_cg,
                                    int32_t flow_cg_s, bool stable);

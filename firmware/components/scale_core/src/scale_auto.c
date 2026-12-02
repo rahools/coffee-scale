@@ -26,6 +26,7 @@ void scale_auto_arm(scale_auto_t *a)
 }
 
 uint32_t scale_auto_start_ms(const scale_auto_t *a) { return a->start_ms; }
+uint32_t scale_auto_stop_ms(const scale_auto_t *a) { return a->stop_ms; }
 
 void scale_auto_init(scale_auto_t *a, const scale_auto_cfg_t *cfg)
 {
@@ -50,6 +51,7 @@ scale_auto_event_t scale_auto_push(scale_auto_t *a, uint32_t now_ms, int32_t net
             if (!a->low) { a->low = true; a->low_since_ms = now_ms; }
             if ((uint32_t)(now_ms - a->low_since_ms) >= c->stop_hold_ms) {
                 a->state = SCALE_AUTO_DONE;
+                a->stop_ms = a->low_since_ms;
                 return SCALE_AUTO_EVENT_STOP;
             }
         }

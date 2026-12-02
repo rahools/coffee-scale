@@ -16,6 +16,7 @@ DIY battery-powered smart coffee scale: **HX711 + load cell**, **128×64 OLED**,
 - [[Brew Methods and Recipes]] — V60, AeroPress, espresso, etc. and whether to support per-method modes
 - [[Core Algorithms]] — filtering, tare, auto-start, flow rate, stability
 - [[Signal Chain Results]] — implemented chain, defaults, tuning findings (synthetic data so far)
+- [[Bench Bring-up]] — checklist for the first day with the parts on the bench
 - [[BLE Design]] — GATT layout, protocol compatibility, phone vs desktop-pet
 - [[Prior Art]] — open-source projects to learn from
 

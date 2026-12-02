@@ -56,7 +56,7 @@ kanban-plugin: board
 
 ## M2 Signal chain
 
-- [ ] Two-point calibration in NVS (scale_cal_from_known_mass exists) + linearity check at 100/200/500/1000 g #M2 #fw
+- [ ] Calibration linearity check at 100/200/500/1000 g on the real cell (the two-point flow + NVS exist) #M2 #fw
 - [ ] Trace-replay host tests: add a CSV replay helper and re-tune on REAL traces (synthetic scenarios already pass) #M2 #test
 - [ ] Update [[Signal Chain Results]] with real-trace numbers (first version written, synthetic only) #M2 #docs
 - [ ] EXIT: targets met, or a go/no-go decision recorded (see [[Milestones and TODO]]) #M2 #exit
@@ -64,15 +64,7 @@ kanban-plugin: board
 
 ## M3 Core scale
 
-- [ ] Button driver: debounce, short/long press events #M3 #fw
-- [ ] UI framework: screen stack, status bar, big-digit font, partial redraws #M3 #fw
-- [ ] Weigh screen #M3 #fw
-- [ ] Pour-over: weight/time/flow + bar; start/stop/resume/reset; auto-start toggle #M3 #fw
-- [ ] Espresso: weigh dose → cup → auto-tare → auto-start/stop → live ratio #M3 #fw
-- [ ] Settings menu with 2 buttons: calibrate, auto-off, auto-start, units, brightness #M3 #fw
-- [ ] Brew session + RAM log + summary screen (per D1) #M3 #fw
-- [ ] Sleep: OLED dim/off, deep sleep on idle, wake on Button A, SCK held high, re-zero on wake #M3 #fw
-- [ ] Battery gauge: divider on A0, averaged reads, LUT, low-battery shutdown #M3 #fw
+- [ ] Summary screen after a brew (session + RAM log exist; DONE state shows the final reading) #M3 #fw
 - [ ] EXIT: V60 + espresso with buttons only, 24 h soak, standby µA logged #M3 #exit
 
 
@@ -153,6 +145,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] M3 written ahead of hardware, host-tested (47 tests) but NOT run on a board: button driver, battery gauge, brew session with resume + log, 2-button menu, calibration flow, UI framework + screens (weigh, pour-over, espresso, menu, calibrate), SSD1306 + button + ADC + NVS drivers, app with deep sleep. Two firmware envs: xiao_c6 (the scale) and xiao_c6_stream (raw capture). See [[Bench Bring-up]]
 - [x] Written ahead of hardware, UNTESTED on the board: HX711 driver (ISR timestamp, 25-pulse read, power up/down), M1 stream firmware (`D,seq,ts_us,raw` over USB), board_pins.h. Builds for the C6. Goes in the bug-fix pass after the flash test
 - [x] tools: capture.py, replay (C, same chain as firmware), metrics.py (D7 grading), synth.py, end-to-end tests in CI
 - [x] M2 core in pure C, host-tested on synthetic signals: median, adaptive smoothing, rest average, display hysteresis + zero snap, stability, tare + zero tracking, flow regression, auto-start/stop (ignores bump + kettle), chain wrapper. Noise 0.037 g rms. See [[Signal Chain Results]]

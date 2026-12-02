@@ -25,7 +25,7 @@ jobs:
       - name: Host tests
         run: pio test -e native
       - name: Firmware build (XIAO ESP32-C6)
-        run: pio run -e xiao_c6
+        run: pio run -e xiao_c6 -e xiao_c6_stream
       - name: Host tools (replay + metrics)
         working-directory: tools
         run: make test
