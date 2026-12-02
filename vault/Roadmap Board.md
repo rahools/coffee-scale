@@ -70,14 +70,11 @@ kanban-plugin: board
 
 ## M4 BLE v1
 
-- [ ] docs/protocol.md v1: services, byte layouts, commands, versioning #M4 #ble #docs
-- [ ] NimBLE peripheral: advertising, name, MTU, connection params, 2+ links #M4 #ble
-- [ ] Live notify at 10–20 Hz with idle throttling #M4 #ble
-- [ ] Commands: tare, timer start/stop/reset, mode select #M4 #ble
-- [ ] Battery service 0x180F + brew summary #M4 #ble
-- [ ] Decent-compatible service per the Decent API; test in Beanconqueror #M4 #ble
-- [ ] Bonding: commands only from bonded clients #M4 #ble
-- [ ] tools/ble_client.py (bleak): automated protocol tests #M4 #tools #test
+- [ ] First light on the board: advertises, connects from nRF Connect, Live at 10 Hz, commands work, state/summary/battery read #M4 #ble #hw
+- [ ] `tools/ble_client.py selftest` passes against the board (rate, no dropped frames, rejected bad commands, summary, reconnect) #M4 #test
+- [ ] 2 links at once (phone + laptop) each at ≥ 10 Hz; HX711 stays clean while streaming (S4, S5) #M4 #ble #hw
+- [ ] Beanconqueror finds the scale, shows weight, tares and logs a brew; check whether it needs the exact name "Decent Scale" (S7) #M4 #ble #hw
+- [ ] Pairing window: a PAIR item in the menu, so only a phone you chose can bond (now any nearby phone can) #M4 #ble #fw
 - [ ] Measure current draw and HX711 noise while streaming #M4 #hw
 - [ ] EXIT: Beanconqueror logs a brew, 2 clients at ≥ 10 Hz, reconnect works #M4 #exit
 
@@ -145,6 +142,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] M4 written ahead of hardware, host-tested (63 native tests, 17 tool tests incl. C vs Python byte checks), NOT run on a board: docs/protocol.md v1, `scale_proto` (frames, Decent codec, pacing), `scale_remote` (remote commands = button effects), NimBLE component (custom service, Decent 0xFFF0, Battery 0x180F, bonding, 3 links), app wiring, `tools/ble_client.py` (bleak). Flash 688 KB of 1.5 MB
 - [x] M3 written ahead of hardware, host-tested (47 tests) but NOT run on a board: button driver, battery gauge, brew session with resume + log, 2-button menu, calibration flow, UI framework + screens (weigh, pour-over, espresso, menu, calibrate), SSD1306 + button + ADC + NVS drivers, app with deep sleep. Two firmware envs: xiao_c6 (the scale) and xiao_c6_stream (raw capture). See [[Bench Bring-up]]
 - [x] Written ahead of hardware, UNTESTED on the board: HX711 driver (ISR timestamp, 25-pulse read, power up/down), M1 stream firmware (`D,seq,ts_us,raw` over USB), board_pins.h. Builds for the C6. Goes in the bug-fix pass after the flash test
 - [x] tools: capture.py, replay (C, same chain as firmware), metrics.py (D7 grading), synth.py, end-to-end tests in CI

@@ -27,6 +27,9 @@ Reuse existing apps (Beanconqueror, Decent apps, etc.) by speaking a known proto
 - Still to check: whether apps find the scale by device-name prefix, and the exact UUIDs and checksums **(verify against the API doc)**.
 - Acaia and Bookoo protocols: searched but nothing authoritative found; reverse-engineered notes exist in various apps' sources **(research later)**.
 
+## Implemented (M4, written ahead of hardware)
+The byte-level spec is `docs/protocol.md`. Decent details are now **verified against the published API** (service `0xFFF0`, notify `0xFFF4`, write `0x36F5`, 7-byte frames with an XOR, weight in 0.1 g big-endian) and cross-checked with the Half Decent Scale firmware. Beanconqueror lists DIY Decent-API scales as supported ([compatible devices](https://beanconqueror.com/blog/compatible-devices/)); whether it matches on the exact name `Decent Scale` is still open (S7). Not done: the chunked brew-curve download (v1.1) and a pairing window.
+
 ## Recommendation
 Do **both**: expose the custom service for your pet/phone features, and (phase 2) add a Decent-compatible service so third-party apps work. Check that two services' advertising fits in the 31-byte packet (put the name in the scan response).
 

@@ -8,7 +8,7 @@
 
 ## Layout
 - `firmware/components/scale_core`: pure C, no ESP-IDF includes, host-tested (`pio test -e native`).
-- Other components (`drivers`, `ui`, `ble`) are added when they get their first code.
+- Components: `scale_core` (pure C, host-tested: no ESP-IDF includes), `drivers` (HX711, SSD1306, buttons, ADC, NVS), `ble` (NimBLE). `ui` lives in `scale_core` because it only draws into a framebuffer.
 - `firmware/src`: `main` only wires components together.
 - `data/traces/`: recorded load-cell traces replayed by host tests.
 

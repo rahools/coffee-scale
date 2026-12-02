@@ -10,7 +10,11 @@ bin/ui_preview: ui_preview.c $(wildcard $(CORE)/src/*.c) $(wildcard $(CORE)/incl
 	@mkdir -p bin
 	$(CC) $(CFLAGS) ui_preview.c $(wildcard $(CORE)/src/*.c) -o $@
 
-test: bin/replay bin/ui_preview
+bin/proto_dump: proto_dump.c $(wildcard $(CORE)/src/*.c) $(wildcard $(CORE)/include/*.h)
+	@mkdir -p bin
+	$(CC) $(CFLAGS) proto_dump.c $(wildcard $(CORE)/src/*.c) -lm -o $@
+
+test: bin/replay bin/ui_preview bin/proto_dump
 	python3 -m unittest discover -s . -p "test_*.py" -v
 
 clean:

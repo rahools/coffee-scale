@@ -31,10 +31,20 @@ Wiring: VCC 3.3 V, GND, SCK = D2, DOUT = D3. Cell: E+/E- to the module, A+/A- si
 - First boot shows `UNCALIBRATED`: hold B → settings → CALIBRATE (empty, then a known mass).
 - Check: tare works, mode cycles, the timer runs, auto-start triggers on a pour and ignores a bump, the display sleeps after the auto-off time and Button A wakes it.
 
-## 4. Capture the trace library (M1 exit)
+## 4. Bluetooth (M4)
+The `xiao_c6` app advertises as "Decent Scale" (see `docs/protocol.md`). Do this after step 3 works.
+- [ ] nRF Connect (phone): the scale is listed; connect; subscribe to the Live characteristic `c0ffee00-5ca1-4e00-a000-000000000002`: expect 1 frame a second at rest, 10 a second while you press on the platter.
+- [ ] `uv run tools/ble_client.py watch` prints weight/flow/timer. `uv run tools/ble_client.py cmd tare` makes the OS offer to pair: accept.
+- [ ] `uv run tools/ble_client.py selftest` (it starts, stops and resets the timer): every line should say PASS. Paste any FAIL into the board.
+- [ ] Phone and laptop connected together, both ≥ 10 Hz while the timer runs. Then check raw HX711 noise did not get worse (run the step 2 rest capture with a client connected).
+- [ ] Beanconqueror: add a Decent scale, connect, tare from the app, log a brew. If it does not find the scale, the name is the first suspect.
+- [ ] Remove the bond in the phone's Bluetooth settings and pair again: it should recover (the scale replaces a repeated bond).
+
+## 5. Capture the trace library (M1 exit)
 Rest 10 min, 100 g and 500 g placed, slow pour, fast pour, bump, kettle placed, cup removed. Then re-tune the chain on them ([[Signal Chain Results]]).
 
 ## Known gaps and guesses to check
+- BLE: no pairing window yet (any nearby phone can bond and send tare/timer commands), connection parameters are left to the phone, and the brew curve download is not built. The NimBLE host runs next to the HX711 ISR on a single core: S4 checks that reads stay clean.
 - The OLED is assumed to be an SSD1306 (the common 0.96" module). A 1.3" SH1106 needs a column offset.
 - ADC calibration on GPIO0 and the 1:2 divider are untested; compare `board_battery_mv()` with a multimeter.
 - Deep-sleep wake on Button A (GPIO1) and the HX711 SCK latch on GPIO2 use the LP-IO API: measure standby current (S3).

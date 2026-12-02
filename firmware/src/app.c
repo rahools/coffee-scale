@@ -25,6 +25,8 @@
 #include "scale_calib.h"
 #include "scale_battery.h"
 #include "scale_ui.h"
+#include "scale_remote.h"
+#include "ble.h"
 #include "app.h"
 
 static const char *TAG = "app";
@@ -110,6 +112,8 @@ static void sample_task(void *arg)
 static void go_to_sleep(const char *why)
 {
     ESP_LOGI(TAG, "deep sleep: %s", why);
+    ble_stop();
+    vTaskDelay(pdMS_TO_TICKS(150));                  /* let the disconnects go out */
     ssd1306_power(false);
     /* SCK is an LP pin (GPIO2): drive it high and latch it through deep sleep so the HX711 stays powered down
      * (~1 uA instead of ~1.5 mA). */
@@ -136,7 +140,7 @@ static void fill_model(scale_ui_model_t *m, uint32_t now)
     m->dose_cg = A.brew.dose_cg;
     m->battery_pct = scale_batt_percent(A.batt.avg_mv);
     m->battery_low = A.batt.low;
-    m->ble_connected = false;                        /* M4 */
+    m->ble_connected = ble_client_count() > 0;
     m->auto_start = A.set.auto_start;
     m->stable = A.out.stable;
     m->units = A.set.units;
@@ -198,6 +202,7 @@ static void ui_task(void *arg)
     scale_button_init(&bb, BTN_DEBOUNCE_MS, BTN_LONG_MS);
     static scale_fb_t fb;
     uint32_t next_render = 0, next_batt = 0;
+    scale_brew_state_t prev_brew = SCALE_BREW_IDLE;
 
     for (;;) {
         uint32_t now = now_ms();
@@ -207,6 +212,22 @@ static void ui_task(void *arg)
         xSemaphoreTake(A.lock, portMAX_DELAY);
         handle_button(0, ea, now);
         handle_button(1, eb, now);
+
+        scale_cmd_t rc;
+        while (ble_poll_cmd(&rc)) {
+            if (A.calib.state != SCALE_CAL_IDLE) continue;           /* commands wait their turn: not during calibration */
+            activity();
+            if (scale_remote_apply(&rc, &A.brew, &A.chain, &A.set, now).settings_changed) store_save_settings(&A.set);
+        }
+        bool have_summary = false;
+        scale_summary_wire_t sw;
+        if (prev_brew == SCALE_BREW_RUNNING && A.brew.state == SCALE_BREW_STOPPED) {
+            scale_brew_summary_t bs;
+            scale_brew_summary(&A.brew, now, &bs);
+            scale_summary_to_wire(&bs, A.brew.log_n, &sw);
+            have_summary = true;
+        }
+        prev_brew = A.brew.state;
 
         if ((int32_t)(now - next_batt) >= 0) {
             next_batt = now + BATT_EVERY_MS;
@@ -225,7 +246,24 @@ static void ui_task(void *arg)
         if (A.batt.critical) { m.shutting_down = true; sleep_now = true; why = "battery critical"; }
         bool render = (int32_t)(now - next_render) >= 0 || m.shutting_down;
         if (render) { next_render = now + RENDER_EVERY_MS; scale_ui_render(&fb, &m); }
+
+        scale_live_t live = {
+            .flags = (uint8_t)((A.out.stable ? SCALE_LIVE_F_STABLE : 0) | (A.have_cal ? 0 : SCALE_LIVE_F_UNCAL)),
+            .mode = (uint8_t)A.brew.mode, .state = (uint8_t)A.brew.state, .weight_cg = A.out.net_cg,
+            .flow_cg_s = (int16_t)(A.out.flow_cg_s > 32767 ? 32767 : A.out.flow_cg_s < -32768 ? -32768 : A.out.flow_cg_s),
+            .elapsed_ms = m.elapsed_ms, .battery_pct = m.battery_pct };
+        int32_t shown_cg = A.out.shown_cg;
+        bool active = A.brew.state == SCALE_BREW_RUNNING || !A.out.stable;
+        scale_state_t st = {
+            .version = SCALE_PROTO_VERSION, .mode = (uint8_t)A.brew.mode, .state = (uint8_t)A.brew.state, .battery_pct = m.battery_pct,
+            .flags = (uint8_t)((A.set.auto_start ? SCALE_STATE_F_AUTO_START : 0) | (A.set.units ? SCALE_STATE_F_UNITS_OZ : 0) |
+                               (A.have_cal ? 0 : SCALE_STATE_F_UNCAL) | (A.batt.low ? SCALE_STATE_F_BATT_LOW : 0)),
+            .battery_mv = (uint16_t)A.batt.avg_mv, .dose_cg = A.brew.dose_cg };
         xSemaphoreGive(A.lock);
+
+        ble_publish_live(&live, shown_cg, active);        /* the BLE calls stay outside our lock */
+        if (render) { ble_publish_state(&st); ble_publish_battery(st.battery_pct); }
+        if (have_summary) ble_publish_summary(&sw);
 
         if (render) ssd1306_flush(&fb);
         if (sleep_now) {
@@ -262,6 +300,7 @@ void app_run(void)
 
     hx711_cfg_t hx = { .sck = PIN_HX711_SCK, .dout = PIN_HX711_DOUT };
     ESP_ERROR_CHECK(hx711_init(&hx));
+    if (ble_start() != ESP_OK) ESP_LOGE(TAG, "BLE failed to start; the scale works without it");
     xTaskCreate(sample_task, "sample", 4096, NULL, 10, NULL);
     xTaskCreate(ui_task, "ui", 6144, NULL, 5, NULL);
 }
