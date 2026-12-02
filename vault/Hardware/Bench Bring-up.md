@@ -40,7 +40,14 @@ The `xiao_c6` app advertises as "Decent Scale" (see `docs/protocol.md`). Do this
 - [ ] Beanconqueror: add a Decent scale, connect, tare from the app, log a brew. If it does not find the scale, the name is the first suspect.
 - [ ] Remove the bond in the phone's Bluetooth settings and pair again: it should recover (the scale replaces a repeated bond).
 
-## 5. Capture the trace library (M1 exit)
+## 5. The Android app (M5)
+See `app/README.md`. With the phone on USB debugging: `cd app && npm install && npx expo run:android` (about 5 GB free disk).
+- [ ] The app opens on the demo scale: Start runs a simulated pour, Stop saves a brew into History, the brew opens with its curve, CSV export opens the share sheet.
+- [ ] Settings → turn the demo off → Scan: the board is listed → tap it. Weight, flow and timer follow the board. Tare, Start, Stop, Reset and the mode switch act on it (the first one asks to pair).
+- [ ] Walk out of range and back: the banner says reconnecting, then it recovers by itself.
+- [ ] A real brew with the board is saved with the same numbers the OLED showed.
+
+## 6. Capture the trace library (M1 exit)
 Rest 10 min, 100 g and 500 g placed, slow pour, fast pour, bump, kettle placed, cup removed. Then re-tune the chain on them ([[Signal Chain Results]]).
 
 ## Known gaps and guesses to check

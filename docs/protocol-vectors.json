@@ -1,0 +1,25 @@
+{
+  "_note": "Golden frames produced by the C encoder (tools/proto_dump.c). tools/test_proto.py fails if the C output drifts from this file; the app tests decode and re-encode it.",
+  "live": {
+    "fields": { "seq": 200, "flags": 3, "mode": 2, "state": 2, "weightCg": -123456, "flowCgS": -321, "elapsedMs": 4000000000, "batteryPct": 99 },
+    "hex": "c8030202c01dfeffbffe00286bee6300"
+  },
+  "state": {
+    "fields": { "version": 1, "mode": 1, "state": 3, "batteryPct": 12, "flags": 13, "batteryMv": 3333, "doseCg": -5 },
+    "hex": "0101030c0d050dfbffffff"
+  },
+  "summary": {
+    "fields": { "yieldCg": 3650, "durationMs": 28500, "doseCg": 1800, "avgFlowCgS": -7, "peakFlowCgS": 700, "ratioX100": 203, "nPoints": 1199 },
+    "hex": "420e0000546f000008070000f9ffbc02cb00af04"
+  },
+  "decent": [
+    { "weightCg": 0, "stable": true, "hex": "03ce00000000cd" },
+    { "weightCg": 1004, "stable": false, "hex": "03ca00640000ad" },
+    { "weightCg": 1005, "stable": true, "hex": "03ce00650000a8" },
+    { "weightCg": -1005, "stable": false, "hex": "03caff9b0000ad" },
+    { "weightCg": -3, "stable": true, "hex": "03ce00000000cd" },
+    { "weightCg": 111800, "stable": false, "hex": "03ca2bac00004e" },
+    { "weightCg": 5000000, "stable": true, "hex": "03ce7fff00004d" },
+    { "weightCg": -5000000, "stable": false, "hex": "03ca8000000049" }
+  ]
+}

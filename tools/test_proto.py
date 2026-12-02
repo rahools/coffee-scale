@@ -1,4 +1,5 @@
 """scale_proto.py against the C implementation (bin/proto_dump), plus the stream analysis helpers."""
+import json
 import subprocess
 import unittest
 from pathlib import Path
@@ -60,6 +61,14 @@ class ProtoTest(unittest.TestCase):
     def test_short_frames_raise(self):
         for fn in (sp.decode_live, sp.decode_state, sp.decode_summary):
             with self.assertRaises(ValueError): fn(b"\x00" * 5)
+
+    def test_vectors_file_matches_c(self):
+        """docs/protocol-vectors.json is what the app tests use: it must be exactly what the C code produces."""
+        v = json.loads((HERE.parent / "docs" / "protocol-vectors.json").read_text())
+        for k in ("live", "state", "summary"):
+            self.assertEqual(bytes.fromhex(v[k]["hex"]), self.c[k][0], k)
+        self.assertEqual([bytes.fromhex(d["hex"]) for d in v["decent"]], self.c["decent"])
+        self.assertEqual(sp.decode_live(bytes.fromhex(v["live"]["hex"])).weight_cg, v["live"]["fields"]["weightCg"])
 
     def test_uuids(self):
         self.assertEqual(sp.SERVICE, "c0ffee00-5ca1-4e00-a000-000000000001")

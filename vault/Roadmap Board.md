@@ -81,12 +81,11 @@ kanban-plugin: board
 
 ## M5 Expo app (Android)
 
-- [ ] App skeleton + BLE layer in an Android dev build (after S6) #M5 #app
-- [ ] Scan / connect / reconnect / bonding #M5 #app
-- [ ] Live view + weight/flow graph #M5 #app
-- [ ] Controls: tare, timer, mode select #M5 #app
-- [ ] Brew history: curves, bean/grind notes, CSV export #M5 #app
-- [ ] Settings + calibration wizard #M5 #app
+- [ ] Development build on the Android phone: `npx expo run:android` compiles with ble-plx and starts (S6; needs ~5 GB free disk, the dev Mac has 2.4 GB) #M5 #app #spike
+- [ ] Look at every screen on the phone: Scale, History, Brew detail, Settings, light and dark (only typechecked, bundled and logic-tested so far) #M5 #app
+- [ ] Real radio: scan finds the scale, connect, first command pairs, reconnect after walking away, battery of permissions on Android 12+ #M5 #app #hw
+- [ ] Calibration wizard in the app: needs calibrate commands in protocol v1.1 (today: calibrate from the scale's menu) #M5 #app #ble
+- [ ] App icon and splash (placeholder Expo ones now) #M5 #app
 - [ ] EXIT: a full brew controlled and logged from the Android app #M5 #exit
 
 
@@ -142,6 +141,7 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] M5 app written ahead of hardware: Expo SDK 58 + Router in `app/`; protocol codec tied to the C firmware by shared vectors; client with auto-reconnect and stale-link watchdog; real radio (react-native-ble-plx); demo scale; brew recorder, CSV export, history in AsyncStorage; Scale / History / Brew / Settings screens. 38 Jest tests, typecheck, expo-doctor and an Android JS bundle pass in CI. NOT run on a phone or emulator (no disk space for the native build). See app/README.md
 - [x] M4 written ahead of hardware, host-tested (63 native tests, 17 tool tests incl. C vs Python byte checks), NOT run on a board: docs/protocol.md v1, `scale_proto` (frames, Decent codec, pacing), `scale_remote` (remote commands = button effects), NimBLE component (custom service, Decent 0xFFF0, Battery 0x180F, bonding, 3 links), app wiring, `tools/ble_client.py` (bleak). Flash 688 KB of 1.5 MB
 - [x] M3 written ahead of hardware, host-tested (47 tests) but NOT run on a board: button driver, battery gauge, brew session with resume + log, 2-button menu, calibration flow, UI framework + screens (weigh, pour-over, espresso, menu, calibrate), SSD1306 + button + ADC + NVS drivers, app with deep sleep. Two firmware envs: xiao_c6 (the scale) and xiao_c6_stream (raw capture). See [[Bench Bring-up]]
 - [x] Written ahead of hardware, UNTESTED on the board: HX711 driver (ISR timestamp, 25-pulse read, power up/down), M1 stream firmware (`D,seq,ts_us,raw` over USB), board_pins.h. Builds for the C6. Goes in the bug-fix pass after the flash test
